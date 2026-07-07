@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>JuroCerto — calculadora de juros e financiamento</title>
+<meta name="description" content="Calculadora de juros compostos e simulador de financiamento (Price e SAC), instalável como app." />
+<meta name="theme-color" content="#0B0F14" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="JuroCerto" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">%</span>
+      <h1 class="brand-name">JuroCerto</h1>
+    </div>
+    <button id="install-btn" class="install-btn" hidden type="button">Instalar app</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc" tabindex="0" type="button">Calculadora</button>
+    <button class="tab" id="tab-fin" role="tab" aria-selected="false" aria-controls="panel-fin" tabindex="-1" type="button">Financiamento</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ===================== CALCULADORA DE JUROS ===================== -->
+    <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc">
+      <p class="hint">Informe 4 valores e o JuroCerto calcula o 5º — funciona tanto para "quanto vou ter no final" quanto para "qual foi o juro que eu ganhei".</p>
+
+      <form id="calc-form" class="card form" novalidate>
+        <label class="field">
+          <span>O que você quer calcular?</span>
+          <select id="calc-solve-for" name="solveFor">
+            <option value="fv">Valor final</option>
+            <option value="i">Taxa de juros</option>
+            <option value="pv">Valor inicial</option>
+            <option value="pmt">Parcela (aporte mensal)</option>
+            <option value="n">Número de parcelas</option>
+          </select>
+        </label>
+
+        <div class="field-grid">
+          <label class="field" data-field="pv">
+            <span>Valor inicial (R$)</span>
+            <input type="number" inputmode="decimal" step="0.01" id="calc-pv" name="pv" placeholder="1000,00" aria-describedby="calc-error" />
+          </label>
+          <label class="field" data-field="fv">
+            <span>Valor final (R$)</span>
+            <input type="number" inputmode="decimal" step="0.01" id="calc-fv" name="fv" placeholder="1500,00" aria-describedby="calc-error" />
+          </label>
+          <label class="field" data-field="pmt">
+            <span>Parcela / aporte (R$)</span>
+            <input type="number" inputmode="decimal" step="0.01" id="calc-pmt" name="pmt" placeholder="0,00" aria-describedby="calc-error" />
+          </label>
+          <label class="field" data-field="n">
+            <span>Nº de parcelas (meses)</span>
+            <input type="number" inputmode="decimal" step="1" id="calc-n" name="n" placeholder="12" aria-describedby="calc-error" />
+          </label>
+          <label class="field" data-field="i">
+            <span>Taxa de juros (% ao mês)</span>
+            <input type="number" inputmode="decimal" step="0.0001" id="calc-i" name="i" placeholder="1,5" aria-describedby="calc-error" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Calcular</button>
+        <p id="calc-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div id="calc-result" class="card result" role="status" aria-live="polite" hidden>
+        <div class="result-highlight">
+          <span id="calc-result-label" class="result-label"></span>
+          <span id="calc-result-value" class="result-value"></span>
+        </div>
+        <dl class="result-grid" id="calc-result-grid"></dl>
+        <p class="result-note" id="calc-result-note"></p>
+      </div>
+    </section>
+
+    <!-- ===================== SIMULADOR DE FINANCIAMENTO ===================== -->
+    <section id="panel-fin" class="panel" role="tabpanel" aria-labelledby="tab-fin" hidden>
+      <p class="hint">Simule um financiamento pela Tabela Price (parcelas fixas) ou SAC (parcelas decrescentes), ou compare os dois.</p>
+
+      <form id="fin-form" class="card form" novalidate>
+        <div class="field-grid">
+          <label class="field">
+            <span>Valor financiado (R$)</span>
+            <input type="number" inputmode="decimal" step="0.01" id="fin-pv" name="pv" placeholder="30000,00" aria-describedby="fin-error" required />
+          </label>
+          <label class="field">
+            <span>Taxa de juros (% ao mês)</span>
+            <input type="number" inputmode="decimal" step="0.0001" id="fin-i" name="i" placeholder="1,5" aria-describedby="fin-error" required />
+          </label>
+          <label class="field">
+            <span>Número de parcelas (meses)</span>
+            <input type="number" inputmode="decimal" step="1" id="fin-n" name="n" placeholder="48" aria-describedby="fin-error fin-round-note" required />
+          </label>
+        </div>
+
+        <fieldset class="segmented" id="fin-system">
+          <legend>Sistema</legend>
+          <label><input type="radio" name="system" value="price" checked /> Price</label>
+          <label><input type="radio" name="system" value="sac" /> SAC</label>
+          <label><input type="radio" name="system" value="compare" /> Comparar</label>
+        </fieldset>
+
+        <button type="submit" class="btn-primary">Simular</button>
+        <p id="fin-error" class="error" role="alert" hidden></p>
+        <p id="fin-round-note" class="result-note" hidden></p>
+      </form>
+
+      <div id="fin-result" class="fin-result" role="status" aria-live="polite" hidden></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>JuroCerto · calcula tudo no seu dispositivo, sem enviar dados a servidor nenhum.</span>
+  </footer>
+
+</div>
+
+<template id="tpl-fin-block">
+  <div class="card fin-block">
+    <h3 class="fin-block-title"></h3>
+    <div class="stat-row">
+      <div class="stat"><span class="stat-label">1ª parcela</span><span class="stat-value fin-first"></span></div>
+      <div class="stat"><span class="stat-label">Última parcela</span><span class="stat-value fin-last"></span></div>
+      <div class="stat"><span class="stat-label">Total pago</span><span class="stat-value fin-total"></span></div>
+      <div class="stat"><span class="stat-label">Total de juros</span><span class="stat-value fin-interest accent-danger"></span></div>
+    </div>
+    <details class="table-details">
+      <summary>Ver tabela de amortização completa</summary>
+      <div class="table-scroll">
+        <table class="amort-table">
+          <thead>
+            <tr><th>Nº</th><th>Amortização</th><th>Juros</th><th>Parcela</th><th>Saldo devedor</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</template>
+
+<script src="finance.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
